@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymCoach Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d0d0d;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 25px 40px;
+            text-align: center;
+            border-bottom: 3px solid #e94560;
+        }
+        header h1 { font-size: 2.5rem; color: #e94560; text-transform: uppercase; letter-spacing: 4px; }
+        header p { color: #a0a0b0; margin-top: 6px; font-size: 1rem; }
+
+        .container { max-width: 920px; margin: 40px auto; padding: 0 20px; }
+
+        .form-card {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid rgba(233,69,96,0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .form-card h2 { color: #e94560; font-size: 1.4rem; margin-bottom: 30px; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+
+        label { color: #a0a0b0; font-size: 0.82rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+        input, select {
+            background: #0d0d1a;
+            border: 1px solid #333355;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: #e94560; box-shadow: 0 0 0 2px rgba(233,69,96,0.2); }
+        select option { background: #1a1a2e; }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.4); }
+
+        #plan-output { display: none; margin-top: 40px; }
+
+        .plan-header {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            border-radius: 16px 16px 0 0;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        .plan-header h2 { font-size: 1.8rem; text-transform: uppercase; letter-spacing: 3px; }
+        .plan-header p { margin-top: 8px; opacity: 0.9; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+        .stat-card { background: #16213e; padding: 22px; text-align: center; border: 1px solid rgba(233,69,96,0.15); }
+        .stat-card .stat-value { font-size: 1.9rem; font-weight: bold; color: #e94560; }
+        .stat-card .stat-label { font-size: 0.72rem; color: #a0a0b0; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+
+        .schedule-section { background: #1a1a2e; padding: 40px; border: 1px solid rgba(233,69,96,0.15); }
+        .schedule-section h3 { color: #e94560; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 25px; border-bottom: 1px solid rgba(233,69,96,0.2); padding-bottom: 10px; }
+
+        .day-card { background: #0d0d1a; border-radius: 12px; margin-bottom: 16px; overflow: hidden; border: 1px solid #333355; transition: border-color 0.3s; }
+        .day-card:hover { border-color: rgba(233,69,96,0.5); }
+        .day-header { background: linear-gradient(135deg, #16213e, #0f3460); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .day-header h4 { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .day-header .day-tag { background: rgba(233,69,96,0.2); color: #e94560; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .day-content { padding: 20px; }
+
+        .exercise-table { width: 100%; border-collapse: collapse; }
+        .exercise-table th { text-align: left; color: #a0a0b0; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 1px; padding: 8px 12px; border-bottom: 1px solid #333355; }
+        .exercise-table td { padding: 10px 12px; border-bottom: 1px solid #1a1a2e; font-size: 0.9rem; }
+        .exercise-table tr:last-child td { border-bottom: none; }
+        .exercise-table td:nth-child(2), .exercise-table td:nth-child(3), .exercise-table td:nth-child(4) { color: #e94560; font-weight: bold; }
+
+        .rest-day { background: #1a1a2e; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; border: 1px dashed #333355; display: flex; align-items: center; gap: 12px; }
+        .rest-day span { color: #a0a0b0; font-size: 0.9rem; }
+
+        .tips-section { background: #0f3460; padding: 30px 40px; border: 1px solid rgba(233,69,96,0.15); border-top: none; }
+        .tips-section h3 { color: #e94560; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 2px; }
+        .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .tip-item { display: flex; align-items: flex-start; gap: 10px; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 8px; }
+        .tip-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .tip-text { font-size: 0.85rem; color: #c0c0d0; line-height: 1.6; }
+
+        .progress-section { background: #1a1a2e; padding: 35px 40px; border: 1px solid rgba(233,69,96,0.15); border-top: none; border-radius: 0 0 16px 16px; }
+        .progress-section h3 { color: #e94560; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px; }
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #e94560, transparent); }
+        .timeline-item { position: relative; margin-bottom: 22px; }
+        .timeline-item::before { content: ''; position: absolute; left: -26px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #e94560; border: 2px solid #1a1a2e; }
+        .timeline-item h4 { color: #e94560; font-size: 0.9rem; margin-bottom: 5px; }
+        .timeline-item p { color: #a0a0b0; font-size: 0.85rem; line-height: 1.6; }
+
+        .btn-print { padding: 12px 30px; background: transparent; color: #e94560; border: 2px solid #e94560; border-radius: 8px; font-size: 0.9rem; cursor: pointer; margin-top: 20px; transition: all 0.3s; }
+        .btn-print:hover { background: #e94560; color: white; }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .tips-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.7rem; }
+        }
+
+        footer { text-align: center; padding: 30px; color: #444455; font-size: 0.82rem; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💪 GymCoach Pro</h1>
+    <p>Your Personal Muscle Gain Planner — Enter Your Details & Get a Custom Plan</p>
+</header>
+
+<div class="container">
+
+    <div class="form-card">
+        <h2>📋 Enter Your Details</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="name" placeholder="e.g. Alex" />
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="age" placeholder="e.g. 25" min="16" max="80" />
+            </div>
+            <div class="form-group">
+                <label>Weight (kg)</label>
+                <input type="number" id="weight" placeholder="e.g. 75" min="40" max="200" />
+            </div>
+            <div class="form-group">
+                <label>Height (cm)</label>
+                <input type="number" id="height" placeholder="e.g. 175" min="140" max="220" />
+            </div>
+            <div class="form-group">
+                <label>Gender</label>
+                <select id="gender">
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other / Prefer not to say</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fitness Level</label>
+                <select id="level">
+                    <option value="">Select Level</option>
+                    <option value="beginner">Beginner (0–6 months)</option>
+                    <option value="intermediate">Intermediate (6 months–2 years)</option>
+                    <option value="advanced">Advanced (2+ years)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Days Per Week</label>
+                <select id="days">
+                    <option value="">Select Days</option>
+                    <option value="3">3 Days</option>
+                    <option value="4">4 Days</option>
+                    <option value="5">5 Days</option>
+                    <option value="6">6 Days</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Equipment Available</label>
+                <select id="equipment">
+                    <option value="">Select Equipment</option>
+                    <option value="full">Full Gym</option>
+                    <option value="home">Home (Dumbbells / Bands)</option>
+                    <option value="bodyweight">Bodyweight Only</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Primary Goal Focus</label>
+                <select id="goal">
+                    <option value="">Select Focus</option>
+                    <option value="bulk">Pure Muscle Gain (Bulk)</option>
+                    <option value="lean">Lean Muscle Gain (Recomp)</option>
+                    <option value="strength">Strength + Size</option>
+                "></div>
+
+</div>
+
+<footer>GymCoach Pro — For Personal Use 💪 Always consult a fitness professional before starting a new programme.</footer>
+
+<script>
+
+    // ── WORKOUT DATABASE ──────────────────────────────────────────────────────────
+
+    const workouts = {
+        beginner: {
+            3: [
+                { day: "Day 1 — Monday", tag: "Full Body A", exercises: [
+                    { name: "Barbell Back Squat", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Flat Bench Press", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Seated Cable Row", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Dumbbell Shoulder Press", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Plank Hold", sets: 3, reps: "30 sec", rest: "45s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Rest", rest: true },
+                { day: "Day 3 — Wednesday", tag: "Full Body B", exercises: [
+                    { name: "Romanian Deadlift", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Incline Dumbbell Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Lat Pulldown", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Dumbbell Lunges", sets: 3, reps: "10 each", rest: "60s" },
+                    { name: "Bicycle Crunches", sets: 3, reps: "15 each", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Full Body C", exercises: [
+                    { name: "Leg Press", sets: 3, reps: "10–12", rest: "90s" },
+                    { name: "Cable Flyes", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Face Pulls", sets: 3, reps: "15", rest: "45s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            4: [
+                { day: "Day 1 — Monday", tag: "Upper Body A", exercises: [
+                    { name: "Flat Bench Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Barbell Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Overhead Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Lat Pulldown", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Skull Crushers", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Lower Body A", exercises: [
+                    { name: "Barbell Back Squat", sets: 4, reps: "8–10", rest: "120s" },
+                    { name: "Romanian Deadlift", sets: 3, reps: "10", rest: "90s" },
+                    { name: "Leg Press", sets: 3, reps: "10–12", rest: "90s" },
+                    { name: "Leg Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Calf Raises", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Rest", rest: true },
+                { day: "Day 4 — Thursday", tag: "Upper Body B", exercises: [
+                    { name: "Incline Dumbbell Press", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Seated Cable Row", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Dumbbell Lateral Raise", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Cable Flyes", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Tricep Dips", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 5 — Friday", tag: "Lower Body B", exercises: [
+                    { name: "Deadlift", sets: 4, reps: "6–8", rest: "120s" },
+                    { name: "Bulgarian Split Squat", sets: 3, reps: "10 each", rest: "90s" },
+                    { name: "Leg Extension", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Seated Calf Raise", sets: 4, reps: "15", rest: "45s" },
+                    { name: "Ab Wheel Rollout", sets: 3, reps: "10", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            5: [
+                { day: "Day 1 — Monday", tag: "Push (Chest/Shoulders/Triceps)", exercises: [
+                    { name: "Barbell Bench Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Incline Dumbbell Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Overhead Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Lateral Raises", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Pull (Back/Biceps)", exercises: [
+                    { name: "Barbell Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lat Pulldown", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Seated Cable Row", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Face Pulls", sets: 3, reps: "15", rest: "60s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Legs", exercises: [
+                    { name: "Barbell Back Squat", sets: 4, reps: "8–10", rest: "120s" },
+                    { name: "Romanian Deadlift", sets: 3, reps: "10", rest: "90s" },
+                    { name: "Leg Press", sets: 3, reps: "10–12", rest: "90s" },
+                    { name: "Leg Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Calf Raises", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Upper Body Full", exercises: [
+                    { name: "Incline Barbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Pull-Ups (Assisted if needed)", sets: 4, reps: "6–10", rest: "90s" },
+                    { name: "Arnold Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Skull Crushers", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            6: [
+                { day: "Day 1 — Monday", tag: "Push A", exercises: [
+                    {75s" },
+                    { name: "Overhead Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Lateral Raises", sets: 3, reps: "15", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Pull A", exercises: [
+                    { name: "Barbell Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lat Pulldown", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Face Pulls", sets: 3, reps: "15", rest: "60s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Legs A", exercises: [
+                    { name: "Barbell Squat", sets: 4, reps: "8–10", rest: "120s" },
+                    { name: "Leg Press", sets: 3, reps: "10–12", rest: "90s" },
+                    { name: "Leg Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Calf Raises", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Push B", exercises: [
+                    { name: "Incline Barbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Cable Flyes", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Arnold Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Skull Crushers", sets: 3, reps: "10–12", rest: "75s" }
+                ]},
+                { day: "Day 5 — Friday", tag: "Pull B", exercises: [
+                    { name: "Seated Cable Row", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Pull-Ups", sets: 4, reps: "6–10", rest: "90s" },
+                    { name: "Incline Dumbbell Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Rear Delt Flyes", sets: 3, reps: "15", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Legs B", exercises: [
+                    { name: "Romanian Deadlift", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Bulgarian Split Squat", sets: 3, reps: "10 each", rest: "90s" },
+                    { name: "Leg Extension", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Seated Calf Raise", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ]
+        },
+        intermediate: {
+            3: [
+                { day: "Day 1 — Monday", tag: "Full Body Strength A", exercises: [
+                    { name: "Barbell Back Squat", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Flat Bench Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Overhead Press", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10", rest: "75s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Rest", rest: true },
+                { day: "Day 3 — Wednesday", tag: "Full Body Hypertrophy B", exercises: [
+                    { name: "Deadlift", sets: 4, reps: "5–6", rest: "3 min" },
+                    { name: "Incline Dumbbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Weighted Pull-Ups", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Lateral Raises", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Skull Crushers", sets: 3, reps: "10–12", rest: "75s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Full Body Power C", exercises: [
+                    { name: "Front Squat", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Incline Barbell Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "T-Bar Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Arnold Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Leg Press", sets: 3, reps: "10–12", rest: "90s" },
+                    { name: "Calf Raises", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            4: [
+                { day: "Day 1 — Monday", tag: "Push (Chest/Shoulders/Triceps)", exercises: [
+                    { name: "Barbell Bench Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Incline Dumbbell Press", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Overhead Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Close-Grip Bench Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Overhead Tricep Ext.", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Pull (Back/Biceps)", exercises: [
+                    { name: "Deadlift", sets: 4, reps: "5–6", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Face Pulls", sets: 3, reps: "15–20", rest: "60s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Incline Dumbbell Curl", sets: 3, reps: "12", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Legs", exercises: [
+                    { name: "Barbell Back Squat", sets: 5, reps: "5", rest: "3 min" },
+                    { name: "Romanian Deadlift", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Leg Press", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Walking Lunges", sets: 3, reps: "12 each", rest: "75s" },
+                    { name: "Leg Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Standing Calf Raises", sets: 5, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Push B (Volume)", exercises: [
+                    { name: "Incline Barbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Dumbbell Bench Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Arnold Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Cable Flyes", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Rope Pushdown", sets: 4, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            5: [
+                { day: "Day 1 — Monday", tag", rest: "3 min" },
+                    { name: "Incline Dumbbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Overhead Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 4, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Pull A", exercises: [
+                    { name: "Deadlift", sets: 4, reps: "5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "8", rest: "90s" },
+                    { name: "Seated Cable Row", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Legs", exercises: [
+                    { name: "Barbell Squat", sets: 5, reps: "5", rest: "3 min" },
+                    { name: "Romanian Deadlift", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Leg Press", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Leg Extension", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Calf Raises", sets: 5, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Push B", exercises: [
+                    { name: "Incline Barbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Cable Flyes", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Arnold Press", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Close-Grip Bench", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Overhead Tricep Ext.", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Pull B", exercises: [
+                    { name: "Rack Pull", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "T-Bar Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lat Pulldown", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Face Pulls", sets: 3, reps: "15–20", rest: "60s" },
+                    { name: "Incline Dumbbell Curl", sets: 3, reps: "12", rest: "60s" }
+                ]},
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            6: [
+                { day: "Day 1 — Monday", tag: "Push A", exercises: [
+                    { name: "Barbell Bench Press", sets: 5, reps: "5–6", rest: "2 min" },
+                    { name: "Incline Dumbbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Overhead Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 4, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Pull A", exercises: [
+                    { name: "Deadlift", sets: 4, reps: "5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "8", rest: "90s" },
+                    { name: "Face Pulls", sets: 3, reps: "15–20", rest: "60s" },
+                    { name: "Barbell Curl", sets: 3, reps: "10–12", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Legs A (Quad Focus)", exercises: [
+                    { name: "Barbell Squat", sets: 5, reps: "5", rest: "3 min" },
+                    { name: "Leg Press", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Leg Extension", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Calf Raises", sets: 5, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Push B", exercises: [
+                    { name: "Incline Barbell Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Cable Flyes", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Arnold Press", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Skull Crushers", sets: 3, reps: "10–12", rest: "75s" }
+                ]},
+                { day: "Day 5 — Friday", tag: "Pull B", exercises: [
+                    { name: "T-Bar Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lat Pulldown", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Seated Cable Row", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Incline Dumbbell Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Legs B (Posterior Chain)", exercises: [
+                    { name: "Romanian Deadlift", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Bulgarian Split Squat", sets: 3, reps: "10 each", rest: "90s" },
+                    { name: "Leg Curl", sets: 4, reps: "10–12", rest: "60s" },
+                    { name: "Hip Thrust (Barbell)", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Seated Calf Raise", sets: 4, reps: "15", rest: "45s" }
+                ]},
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ]
+        },
+        advanced: {
+            3: [
+                { day: "Day 1 — Monday", tag: "Full Body Power A", exercises: [
+                    { name: "Barbell Back Squat", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Flat Bench Press", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Deadlift", sets: 4, reps: "4–5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 4, reps: "5–6", rest: "2 min" },
+                    { name: "Barbell Curl", sets: 3, reps: "8–10", rest: "75s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Rest", rest: true },
+                { day: "Day 3 — Wednesday", tag: "Full Body Hypertrophy", exercises: [
+                    { name: "Incline Barbell Press", sets: 5, reps: "6–8", rest: "2 min" },
+                    { name: "Romanian Deadlift", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Barbell Row", sets: 5, reps: "6–8", rest: "2 min" },
+                    { name: "Overhead Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 4, reps: "15–20", rest: "60s" },
+                    { name: "Skull Crushers", sets: 4, reps: "10–12", rest: "75s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Full Body Volume", exercises: [
+                    { name: "Front Squat", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Dumbbell Bench Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "T-Bar Row", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Arnold Press", sets: 3, reps: "10–12", rest: "75s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12", rest: "60s" },
+                    { name: "Calf Raises", sets: 5, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            4: Bench Press", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Incline Barbell Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Cable Flyes", sets: 4, reps: "12–15", rest: "75s" },
+                    { name: "Weighted Dips", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Skull Crushers", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Back + Biceps", exercises: [
+                    { name: "Deadlift", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 5, reps: "5–6", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Seated Cable Row", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Barbell Curl", sets: 4, reps: "8–10", rest: "75s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Rest", rest: true },
+                { day: "Day 4 — Thursday", tag: "Shoulders + Arms", exercises: [
+                    { name: "Barbell Overhead Press", sets: 5, reps: "5", rest: "2 min" },
+                    { name: "Arnold Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 5, reps: "15–20", rest: "60s" },
+                    { name: "Rear Delt Flyes", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Incline Dumbbell Curl", sets: 4, reps: "10–12", rest: "60s" },
+                    { name: "Close-Grip Bench", sets: 4, reps: "8–10", rest: "90s" }
+                ]},
+                { day: "Day 5 — Friday", tag: "Legs", exercises: [
+                    { name: "Barbell Back Squat", sets: 5, reps: "5", rest: "3 min" },
+                    { name: "Romanian Deadlift", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Leg Press", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Bulgarian Split Squat", sets: 3, reps: "8–10 each", rest: "90s" },
+                    { name: "Leg Curl", sets: 4, reps: "10–12", rest: "60s" },
+                    { name: "Calf Raises", sets: 5, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Rest", rest: true },
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            5: [
+                { day: "Day 1 — Monday", tag: "Chest + Triceps", exercises: [
+                    { name: "Barbell Bench Press", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Incline Barbell Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Cable Flyes", sets: 4, reps: "12–15", rest: "75s" },
+                    { name: "Weighted Dips", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Close-Grip Bench Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Tricep Pushdown", sets: 3, reps: "15", rest: "60s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Back + Biceps", exercises: [
+                    { name: "Deadlift", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 5, reps: "5–6", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Seated Cable Row", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Barbell Curl", sets: 4, reps: "8–10", rest: "75s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Shoulders", exercises: [
+                    { name: "Barbell Overhead Press", sets: 5, reps: "5", rest: "2 min" },
+                    { name: "Arnold Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 5, reps: "15–20", rest: "60s" },
+                    { name: "Rear Delt Flyes", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Face Pulls", sets: 4, reps: "20", rest: "45s" },
+                    { name: "Upright Row", sets: 3, reps: "12", rest: "75s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Rest", rest: true },
+                { day: "Day 5 — Friday", tag: "Legs (Quad Focus)", exercises: [
+                    { name: "Barbell Back Squat", sets: 5, reps: "5", rest: "3 min" },
+                    { name: "Front Squat", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Leg Press", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Leg Extension", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Standing Calf Raises", sets: 5, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Legs (Posterior Chain)", exercises: [
+                    { name: "Romanian Deadlift", sets: 5, reps: "6–8", rest: "2 min" },
+                    { name: "Bulgarian Split Squat", sets: 4, reps: "8–10 each", rest: "90s" },
+                    { name: "Leg Curl", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Hip Thrust (Barbell)", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Seated Calf Raise", sets: 4, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 7 — Sunday", tag: "Rest", rest: true }
+            ],
+            6: [
+                { day: "Day 1 — Monday", tag: "Chest + Triceps", exercises: [
+                    { name: "Barbell Bench Press", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Incline Barbell Press", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Decline Bench Press", sets: 3, reps: "8–10", rest: "90s" },
+                    { name: "Cable Flyes", sets: 4, reps: "12–15", rest: "75s" },
+                    { name: "Weighted Dips", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Skull Crushers", sets: 4, reps: "10–12", rest: "75s" }
+                ]},
+                { day: "Day 2 — Tuesday", tag: "Back + Biceps", exercises: [
+                    { name: "Deadlift", sets: 5, reps: "3–5", rest: "3 min" },
+                    { name: "Weighted Pull-Ups", sets: 5, reps: "5–6", rest: "2 min" },
+                    { name: "Barbell Row", sets: 4, reps: "6–8", rest: "2 min" },
+                    { name: "Seated Cable Row", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Barbell Curl", sets: 4, reps: "8–10", rest: "75s" },
+                    { name: "Concentration Curl", sets: 3, reps: "12–15", rest: "60s" }
+                ]},
+                { day: "Day 3 — Wednesday", tag: "Shoulders + Abs", exercises: [
+                    { name: "Barbell Overhead Press", sets: 5, reps: "5", rest: "2 min" },
+                    { name: "Arnold Press", sets: 4, reps: "8–10", rest: "90s" },
+                    { name: "Lateral Raises", sets: 5, reps: "15–20", rest: "60s" },
+                    { name: "Rear Delt Flyes", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Hanging Leg Raise", sets: 4, reps: "15", rest: "60s" },
+                    { name: "Cable Crunch", sets: 4, reps: "15–20", rest: "60s" }
+                ]},
+                { day: "Day 4 — Thursday", tag: "Legs (Quad Focus)", exercises: [
+                    { name: "Barbell Back Squat", sets: 5, reps: "5", rest rest: "90s" },
+                    { name: "Leg Extension", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Standing Calf Raises", sets: 5, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 5 — Friday", tag: "Chest + Arms (Volume)", exercises: [
+                    { name: "Dumbbell Bench Press", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Pec Deck Flyes", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Incline Dumbbell Curl", sets: 4, reps: "10–12", rest: "60s" },
+                    { name: "Hammer Curl", sets: 3, reps: "12–15", rest: "60s" },
+                    { name: "Tricep Pushdown", sets: 4, reps: "12–15", rest: "60s" },
+                    { name: "Overhead Tricep Ext.", sets: 3, reps: "15", rest: "60s" }
+                ]},
+                { day: "Day 6 — Saturday", tag: "Legs (Posterior Chain)", exercises: [
+                    { name: "Romanian Deadlift", sets: 5, reps: "6–8", rest: "2 min" },
+                    { name: "Hip Thrust (Barbell)", sets: 4, reps: "10–12", rest: "90s" },
+                    { name: "Bulgarian Split Squat", sets: 4, reps: "8–10 each", rest: "90s" },
+                    { name: "Leg Curl", sets: 4, reps: "10–12", rest: "75s" },
+                    { name: "Seated Calf Raise", sets: 5, reps: "15–20", rest: "45s" }
+                ]},
+                { day: "Day 7 — Sunday", tag: "Rest / Active Recovery", rest: true }
+            ]
+        }
+    };
+
+    // ── TIPS DATABASE ──────────────────────────────────────────────────────────────
+
+    const tipsDB = {
+        bulk: [
+            { icon: "🍗", text: "Eat in a caloric surplus of 300–500 kcal above your TDEE daily for a clean bulk." },
+            { icon: "💧", text: "Drink at least 3 litres of water daily. Hydration is critical for muscle function." },
+            { icon: "😴", text: "Sleep 7–9 hours per night. Muscle is built during recovery, not in the gym." },
+            { icon: "🥩", text: "Aim for 1.8–2.2g of protein per kg of bodyweight daily to maximise muscle protein synthesis." }
+        ],
+        lean: [
+            { icon: "⚖️", text: "Eat at maintenance or a small surplus (100–200 kcal). Track macros carefully." },
+            { icon: "🥗", text: "Prioritise whole foods — lean meats, rice, oats, vegetables, and healthy fats." },
+            { icon: "🏃", text: "Add 2–3 sessions of 20-min moderate cardio weekly to support fat loss while building." },
+            { icon: "📈", text: "Progressive overload is everything — increase weight or reps every 1–2 weeks." }
+        ],
+        strength: [
+            { icon: "🏋️", text: "Focus on the big 4 compound lifts: Squat, Bench, Deadlift, Overhead Press." },
+            { icon: "📊", text: "Use linear progression: add 2.5–5kg weekly to your main compound lifts." },
+            { icon: "🔁", text: "Deload every 4–6 weeks: reduce volume by 40% to allow full nervous system recovery." },
+            { icon: "📝", text: "Log every session — weight, sets, reps. Data drives consistent progress." }
+        ]
+    };
+
+    // ── PROGRESS MILESTONES ────────────────────────────────────────────────────────
+
+    const milestonesDB = {
+        beginner: [
+            { period: "Weeks 1–4", text: "Focus entirely on learning proper form on all compound lifts. Technique over weight. Expect noticeable strength improvements within 2 weeks due to neuromuscular adaptation." },
+            { period: "Weeks 5–8", text: "Begin adding weight progressively each session. Visible changes in muscle tone start appearing. Strength on main lifts should increase 20–40%." },
+            { period: "Weeks 9–12", text: "By week 12, aim for 3–5 kg of lean muscle gained with consistent training and diet. Reassess protein intake and calories." },
+            { period: "Month 4 onwards", text: "Transition to a more structured split programme. Consider adding creatine monohydrate (5g/day). Re-evaluate your plan every 8 weeks." }
+        ],
+        intermediate: [
+            { period: "Weeks 1–4", text: "Re-establish strength baseline. If returning after a break, strength returns rapidly — this is expected. Prioritise getting consistent sessions in." },
+            { period: "Weeks 5–8", text: "Introduce advanced techniques: drop sets, supersets, and tempo training to break through plateaus." },
+            { period: "Weeks 9–12", text: "With consistent training and a caloric surplus, expect 0.5–1 kg of lean muscle per month. Quality nutrition is your biggest lever now." },
+            { period: "Month 4–6", text: "Consider periodisation cycles: alternate strength phases (3–6 reps) with hypertrophy phases (8–12 reps) every 6–8 weeks." }
+        ],
+        advanced: [
+            { period: "Weeks 1–4", text: "Identify and target your weakest muscle groups. Add direct work for lagging muscles — this is where advanced athletes gain the most." },
+            { period: "Weeks 5–8", text: "Implement advanced techniques: rest-pause sets, mechanical drop sets, and blood "Weeks 9–12", text: "At an advanced level, expect 0.25–0.5 kg of lean muscle per month. Consistency and recovery management are more important than intensity." },
+            { period: "Month 4 onwards", text: "Consider working with a coach for advanced periodisation. Review sleep quality, stress levels, and nutrition timing for marginal gains." }
+        ]
+    };
+
+    // ── MAIN PLAN GENERATOR ────────────────────────────────────────────────────────
+
+    function generatePlan() {
+        const name      = document.getElementById('name').value.trim();
+        const age       = parseInt(document.getElementById('age').value);
+        const weight    = parseFloat(document.getElementById('weight').value);
+        const height    = parseFloat(document.getElementById('height').value);
+        const gender    = document.getElementById('gender').value;
+        const level     = document.getElementById('level').value;
+        const days      = parseInt(document.getElementById('days').value);
+        const equipment = document.getElementById('equipment').value;
+        const goal      = document.getElementById('goal').value;
+
+        if (!name || !age || !weight || !height || !gender || !level || !days || !equipment || !goal) {
+            alert("⚠️ Please fill in all fields to generate your personalised plan!");
+            return;
+        }
+
+        // BMI
+        const heightM   = height / 100;
+        const bmi       = (weight / (heightM * heightM)).toFixed(1);
+        const bmiCat    = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Healthy" : bmi < 30 ? "Overweight" : "Obese";
+
+        // TDEE via Harris-Benedict
+        let bmr;
+        if (gender === 'male') {
+            bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+        } else {
+            bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+        }
+        const actMult = days <= 3 ? 1.375 : days <= 5 ? 1.55 : 1.725;
+        const tdee     = Math.round(bmr * actMult);
+        const calSurp  = goal === 'bulk' ? 400 : goal === 'lean' ? 150 : 250;
+        const calGoal  = tdee + calSurp;
+        const protein  = Math.round(weight * 2.0);
+
+        // Select workout plan
+        let plan = null;
+        if (workouts[level] && workouts[level][days]) {
+            plan = workouts[level][days];
+        } else if (workouts[level]) {
+            const available = Object.keys(workouts[level]).map(Number);
+            const closest   = available.reduce((a, b) => Math.abs(b - days) < Math.abs(a - days) ? b : a);
+            plan = workouts[level][closest];
+        }
+
+        if (!plan) { alert("⚠️ Could not find a matching plan. Try a different level or days."); return; }
+
+        const planTips       = tipsDB[goal] || tipsDB.bulk;
+        const planMilestones = milestonesDB[level] || milestonesDB.beginner;
+        const goalLabel      = goal === 'bulk' ? 'Pure Muscle Gain (Bulk)' : goal === 'lean' ? 'Lean Muscle (Recomp)' : 'Strength + Size';
+        const levelLabel     = level.charAt(0).toUpperCase() + level.slice(1);
+
+        // Build HTML output
+        let html = `
+            <div class="plan-header">
+                <h2>💪 ${name}'s Muscle Gain Plan</h2>
+                <p>${levelLabel} Level  ·  ${days} Training Days/Week  ·  ${goalLabel}</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value">${bmi}</div><div class="stat-label">BMI (${bmiCat})</div></div>
+                <div class="stat-card"><div class="stat-value">${tdee}</div><div class="stat-label">TDEE kcal/day</div></div>
+                <div class="stat-card"><div class="stat-value">${calGoal}</div><div class="stat-label">Target Calories</div></div>
+                <div class="stat-card"><div class="stat-value">${protein}g</div><div class="stat-label">Daily Protein</div></div>
+            </div>
+            <div class="schedule-section">
+                <h3>📅 Weekly Training Schedule</h3>
+        `;
+
+        plan.forEach(d => {
+            if (d.rest) {
+                html += `<div class="rest-day"><span>😴</span><span>**${d.day}** — Rest & Recovery Day. Prioritise sleep, nutrition, and light stretching or walking.</span></div>`;
+            } else {
+                html += `
+                    <div class="day-card">
+                        <div class="day-header">
+                            <h4>${d.day}</h4>
+                            <span class="day-tag">${d.tag}</span>
+                        </div>
+                        <div class="day-content">
+                            <table class="exercise-table">
+                                <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead>
+                                <tbody>
+                `;
+                d.exercises.forEach(ex => {
+                    html += `<tr><td>${ex.name}</td><td>${ex.sets}</td><td>${ex.reps}</td><td>${ex.rest}</td></tr>`;
+                });
+                html += `</tbody></table></div></div>`;
+            }
+        });
+
+        html += `</div>
+            <div class="tips-section">
+                <h3>🔑 Key Tips for ${goalLabel}</h3>
+                <div class="tips-grid">
+        `;
+        planTips.forEach(t => {
+            html += `<div class="tip-item"><span class="tip-icon">${t.icon}</span><span class="tip-text">${t.text}</span></div>`;
+        });
+        html += `</div></div>
+            <div class="progress-section">
+                <h3
